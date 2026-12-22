@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d24"><title>UNYIL AI ZODIAK LIVE</title>
+<style>
+:root{color-scheme:dark;--bg:#100d24;--panel:#1b1735;--line:#39315f;--pink:#ff62c0;--gold:#ffd36e;--txt:#f8f5ff;--muted:#bcb4d6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39205b 0,transparent 38%),var(--bg);color:var(--txt);font:16px system-ui,Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:22px}.hero{text-align:center;padding:28px 12px}.logo{font-size:12px;letter-spacing:4px;color:var(--gold)}h1{font-size:clamp(28px,6vw,48px);margin:8px 0;background:linear-gradient(90deg,#fff,var(--pink),var(--gold));background-clip:text;color:transparent}.sub{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.panel,.zodiac{background:#1b1735eF;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 35px #0003}.zodiac{cursor:pointer;text-align:center;color:var(--txt);font:inherit;transition:.2s}.zodiac:hover,.zodiac.active{border-color:var(--pink);transform:translateY(-2px);box-shadow:0 0 20px #ff62c044}.sym{font-size:30px}.zodiac b{display:block;margin-top:5px}.section{margin:22px 0}h2{font-size:20px;margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}select,input,textarea,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:#100d24;color:var(--txt);width:100%}button.primary{background:linear-gradient(90deg,#b33caa,#694bd2);border:0;font-weight:700;cursor:pointer}button.secondary{cursor:pointer;background:#30264f}.result{min-height:105px;line-height:1.65;color:#eee8ff;white-space:pre-wrap}.muted{color:var(--muted);font-size:13px}.bubble{border-radius:18px;background:#30264f;padding:13px;margin-top:10px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style></head>
+<body><main>
+<header class="hero"><div class="logo">UNYIL DIGITAL • LIVE COMPANION</div><h1>✨ UNYIL AI ZODIAK LIVE ✨</h1><div class="sub">Teman baca zodiak dan ngobrol bersama penonton TikTok LIVE</div></header>
+<section class="section panel"><h2>🌙 Pilih Zodiak</h2><div class="grid" id="zodiacs"></div></section>
+<section class="section panel"><h2>🔮 Ramalan Zodiak</h2><div class="row"><select id="topic"><option value="umum">Ramalan umum</option><option value="cinta">Percintaan</option><option value="karier">Karier & usaha</option><option value="keuangan">Keuangan</option></select><button class="primary" id="read">Bacakan ramalan</button></div><div class="bubble"><div class="muted" id="chosen">Pilih zodiak terlebih dahulu</div><div class="result" id="reading">Ramalan akan tampil di sini.</div></div><div class="row" style="margin-top:10px"><button class="secondary" id="speak">🔊 Bacakan suara</button><button class="secondary" id="stop">■ Berhenti</button></div></section>
+<section class="section panel"><h2>💬 Balas Komentar Penonton</h2><p class="muted">Salin komentar dari TikTok LIVE, tempel di bawah, lalu buat jawaban untuk dibacakan atau dikirim manual.</p><textarea id="comment" rows="3" placeholder="Contoh: Kak, zodiak Leo soal cinta bagaimana?"></textarea><div class="row" style="margin-top:10px"><button class="primary" id="reply">Buat balasan</button><button class="secondary" id="copy">Salin balasan</button></div><div class="bubble result" id="answer">Balasan untuk penonton akan muncul di sini.</div></section>
+<section class="section panel"><h2>🎙️ Panduan LIVE</h2><div class="muted">1. Buka TikTok LIVE di perangkat atau aplikasi lain.<br>2. Salin komentar penonton ke kolom balasan.<br>3. Buat jawaban, lalu bacakan dengan tombol suara.<br><br>Catatan: versi ini belum membaca komentar TikTok otomatis dan belum mengirim balasan otomatis. Fitur tersebut membutuhkan integrasi/API dan izin TikTok.</div></section>
+<div class="footer">UNYIL AI ZODIAK LIVE • Hiburan dan refleksi, bukan kepastian masa depan.</div>
+</main>
+<script>
+const signs=[['Aries','♈'],['Taurus','♉'],['Gemini','♊'],['Cancer','♋'],['Leo','♌'],['Virgo','♍'],['Libra','♎'],['Scorpio','♏'],['Sagittarius','♐'],['Capricorn','♑'],['Aquarius','♒'],['Pisces','♓']];
+let selected='Aries',lastAnswer='';
+const samples={
+umum:['Hari ini cocok untuk menata prioritas. Jangan terburu-buru mengambil keputusan; dengarkan juga masukan orang terpercaya.','Ada peluang kecil yang bisa berkembang jika kamu konsisten. Tetap tenang dan jaga komunikasi.','Energi hari ini mengajakmu menyelesaikan hal yang tertunda. Ambil satu langkah nyata terlebih dahulu.'],
+cinta:['Dalam hubungan, kejujuran dan perhatian sederhana akan terasa berarti. Untuk yang masih sendiri, buka kesempatan mengenal orang baru tanpa terburu-buru.','Luangkan waktu untuk mendengar isi hati pasangan. Jika sendiri, fokuslah membangun rasa percaya diri.','Jangan menebak-nebak perasaan orang lain. Komunikasi yang hangat bisa menghindari salah paham.'],
+karier:['Fokus pada satu pekerjaan penting dan selesaikan dengan rapi. Kerja sama bisa membuka peluang baru.','Ide kreatifmu layak dicatat. Susun langkah dan periksa detail sebelum bertindak.','Kesabaran dan disiplin menjadi kunci. Jangan ragu bertanya saat membutuhkan kejelasan.'],
+keuangan:['Atur pengeluaran dan dahulukan kebutuhan. Tunda belanja impulsif agar kondisi tetap terjaga.','Periksa kembali rencana keuangan. Menabung sedikit tetapi rutin lebih baik daripada menunggu sisa.','Ada baiknya membandingkan pilihan sebelum membeli atau mengambil keputusan finansial.']
+};
+function pick(){return samples[document.getElementById('topic').value][(signs.findIndex(x=>x[0]===selected)+new Date().getDate())%3]}
+const wrap=document.getElementById('zodiacs');
+signs.forEach(([name,sym])=>{let b=document.createElement('button');b.className='zodiac'+(name===selected?' active':'');b.innerHTML='<span class="sym">'+sym+'</span><b>'+name+'</b>';b.onclick=()=>{selected=name;document.querySelectorAll('.zodiac').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('chosen').textContent='Zodiak terpilih: '+selected};wrap.appendChild(b)});
+document.getElementById('read').onclick=()=>{let topic=document.getElementById('topic').selectedOptions[0].text;document.getElementById('chosen').textContent=selected+' • '+topic;document.getElementById('reading').textContent=pick()};
+document.getElementById('speak').onclick=()=>{let t=document.getElementById('reading').textContent;if(!('speechSynthesis'in window)){alert('Fitur suara tidak didukung browser ini.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='id-ID';speechSynthesis.speak(u)};
+document.getElementById('stop').onclick=()=>speechSynthesis.cancel();
+document.getElementById('reply').onclick=()=>{let c=document.getElementById('comment').value.trim();if(!c){alert('Masukkan komentar penonton dulu.');return}lastAnswer='Terima kasih sudah mampir di LIVE UNYIL! ✨ Untuk '+selected+', pesan hari ini: tetap percaya diri, jaga komunikasi, dan jalani langkahmu dengan tenang. Ini bacaan hiburan ya, bukan kepastian. Semoga harimu berkah!';document.getElementById('answer').textContent=lastAnswer};
+document.getElementById('copy').onclick=async()=>{if(!lastAnswer){alert('Buat balasan terlebih dahulu.');return}try{await navigator.clipboard.writeText(lastAnswer);alert('Balasan berhasil disalin.')}catch(e){alert('Salin manual teks balasan yang tampil.')}};
+</script></body></html>
