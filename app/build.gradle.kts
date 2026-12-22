@@ -2,9 +2,11 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
 android {
     namespace = "com.unyil.zodiaklive"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "com.unyil.zodiaklive"
         minSdk = 23
@@ -12,4 +14,14 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+
+    // Samakan target Java dan Kotlin agar proses kompilasi Android berhasil.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
