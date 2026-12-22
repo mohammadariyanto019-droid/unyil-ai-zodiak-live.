@@ -8,6 +8,10 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39205b 0,transparent 38%),var(--bg);color:var(--txt);font:16px system-ui,Arial,sans-serif}
 main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25px 10px}.logo{font-size:12px;letter-spacing:4px;color:var(--gold)}h1{font-size:clamp(27px,6vw,46px);margin:8px 0;background:linear-gradient(90deg,#fff,var(--pink),var(--gold));background-clip:text;color:transparent}.sub{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.panel,.zodiac{background:#1b1735ef;border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:0 12px 35px #0003}.zodiac{cursor:pointer;text-align:center;color:var(--txt);font:inherit}.zodiac.active{border-color:var(--pink);box-shadow:0 0 18px #ff62c044}.sym{font-size:28px}.zodiac b{display:block;margin-top:5px}.section{margin:17px 0}h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}select,input,textarea,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:#100d24;color:var(--txt);width:100%}button.primary{background:linear-gradient(90deg,#b33caa,#694bd2);border:0;font-weight:700;cursor:pointer}button.secondary{cursor:pointer;background:#30264f}.result{min-height:70px;line-height:1.65;color:#eee8ff;white-space:pre-wrap}.muted{color:var(--muted);font-size:13px}.bubble{border-radius:16px;background:#30264f;padding:13px;margin-top:10px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}.notice{color:#ffd36e;font-size:13px;line-height:1.5}
+.status-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#100d24;margin:8px 0}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 11px}
+.dot.red{background:#ff4545;box-shadow:0 0 10px #ff454588}.dot.green{background:#27d980;box-shadow:0 0 10px #27d98088}
+.status-label{font-weight:700}.account-list{margin-top:10px}.account-note{font-size:12px;color:var(--muted);line-height:1.5}
 </style></head>
 <body><main>
 <header class="hero"><div class="logo">UNYIL DIGITAL • LIVE COMPANION</div><h1>✨ UNYIL AI ZODIAK LIVE ✨</h1><div class="sub">Teman ramalan zodiak dan ngobrol bersama penonton LIVE</div></header>
@@ -26,11 +30,21 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 
 <section class="section panel"><h2>💬 UNYIL ngobrol dengan penonton</h2><p class="muted">Masukkan komentar atau pertanyaan penonton. UNYIL akan membuat balasan yang bisa disalin dan dibacakan.</p><textarea id="comment" rows="3" placeholder="Contoh: Kak, zodiak Leo soal cinta bagaimana?"></textarea><div class="row" style="margin-top:10px"><button class="primary" id="reply">Kirim ke UNYIL</button><button class="secondary" id="copy">Salin balasan</button></div><div class="bubble result" id="answer">Halo teman-teman! Tulis tanggal lahir lengkap dengan format TANGGAL-BULAN-TAHUN. Contoh: 12-05-1998. Yuk, UNYIL bacakan zodiakmu! ✨</div><div class="row" style="margin-top:10px"><button class="secondary" id="speakReply">🔊 Bacakan balasan</button></div></section>
 
+<section class="section panel" id="tiktokAccounts">
+<h2>🎵 Akun TikTok • Banyak Pengguna</h2>
+<p class="muted">Setiap orang nantinya menautkan akun TikTok miliknya sendiri. Status akan hijau hanya setelah login resmi berhasil diverifikasi.</p>
+<div class="status-row"><span class="dot red" id="tiktokDot"></span><div><div class="status-label" id="tiktokStatus">BELUM TERSAMBUNG</div><div class="muted" id="tiktokDetail">Koneksi TikTok resmi belum disiapkan.</div></div></div>
+<div class="row"><button class="primary" id="connectTikTok">SIAPKAN KONEKSI TIKTOK</button></div>
+<div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada akun tertaut</b><div class="muted">Akun masing-masing pengguna akan tampil di sini setelah login resmi tersedia.</div></div></div></div>
+<p class="account-note">Penting: tombol ini belum menghubungkan akun secara langsung. Login banyak akun memerlukan aplikasi TikTok Developer, persetujuan izin, dan server OAuth yang aman. Jangan masukkan password TikTok di halaman ini.</p>
+</section>
+
 <section class="section panel"><h2>🎙️ Panduan TikTok LIVE</h2><div class="muted">1. Sampaikan kepada penonton: “Tulis tanggal lahir lengkap TANGGAL-BULAN-TAHUN, contoh 12-05-1998.”<br>2. Masukkan tanggal lahir penonton di kolom ramalan.<br>3. Salin komentar penonton ke kolom ngobrol untuk dibuatkan balasan.<br>4. Gunakan tombol suara untuk membacakan hasil.</div><p class="notice">Catatan: website ini belum membaca atau membalas komentar TikTok secara otomatis. Integrasi LIVE memerlukan koneksi/API tambahan. Ramalan untuk hiburan, bukan kepastian masa depan.</p></section>
 <div class="footer">UNYIL AI ZODIAK LIVE • Semoga LIVE ramai dan berkah ✨</div>
 </main>
 <script>
 document.getElementById('activateBubble').onclick=()=>{if(window.AndroidBubble&&AndroidBubble.activate){AndroidBubble.activate();document.getElementById('bubbleStatus').textContent='Permintaan aktivasi dikirim. Izinkan akses tampilan di atas aplikasi lain jika diminta.';}else{document.getElementById('bubbleStatus').textContent='Fitur gelembung tersedia pada APK Android.';}};
+document.getElementById('connectTikTok').onclick=()=>{document.getElementById('tiktokStatus').textContent='MENUNGGU SETUP RESMI';document.getElementById('tiktokDetail').textContent='Daftarkan aplikasi UNYIL di TikTok for Developers dan siapkan OAuth di server. Status tetap merah sampai koneksi benar-benar terverifikasi.';window.open('https://developers.tiktok.com/','_blank');};
 const signs=[['Aries','♈'],['Taurus','♉'],['Gemini','♊'],['Cancer','♋'],['Leo','♌'],['Virgo','♍'],['Libra','♎'],['Scorpio','♏'],['Sagittarius','♐'],['Capricorn','♑'],['Aquarius','♒'],['Pisces','♓']];
 const samples={
 umum:['Hari ini cocok untuk menata prioritas. Jangan terburu-buru mengambil keputusan; dengarkan masukan orang terpercaya.','Ada peluang kecil yang bisa berkembang jika kamu konsisten. Tetap tenang dan jaga komunikasi.','Energi hari ini mengajakmu menyelesaikan hal yang tertunda. Ambil satu langkah nyata terlebih dahulu.'],
