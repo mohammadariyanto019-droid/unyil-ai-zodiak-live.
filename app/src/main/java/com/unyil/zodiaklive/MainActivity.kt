@@ -40,7 +40,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         webView.addJavascriptInterface(AndroidVoice(), "AndroidVoice")
         webView.addJavascriptInterface(AndroidBubble(), "AndroidBubble")
         setContentView(webView)
-        webView.loadUrl("file:///android_asset/index.html")
+        webView.loadUrl("file:///android_asset/index.html#bubble")
     }
 
     inner class AndroidBubble {
