@@ -35,7 +35,7 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 <p class="muted">Setiap orang nantinya menautkan akun TikTok miliknya sendiri. Status akan hijau hanya setelah login resmi berhasil diverifikasi.</p>
 <div class="status-row"><span class="dot red" id="tiktokDot"></span><div><div class="status-label" id="tiktokStatus">BELUM TERSAMBUNG</div><div class="muted" id="tiktokDetail">Koneksi TikTok resmi belum disiapkan.</div></div></div>
 <div class="row"><input id="tiktokUsername" autocomplete="off" autocapitalize="none" placeholder="Username LIVE, contoh: @unyilcell"></div>
-<div class="row" style="margin-top:8px"><button class="primary" id="saveTikTokUsername">SIMPAN USERNAME</button><button class="secondary" id="connectTikTok">SAMBUNG KE LIVE</button><button class="secondary" id="openTikTok">BUKA TIKTOK</button></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="saveTikTokUsername">SIMPAN USERNAME</button><button class="secondary" id="connectTikTok">SAMBUNG KE LIVE</button></div>
 <div class="row" style="margin-top:8px"><input id="connectorUrl" autocomplete="url" value="http://127.0.0.1:3000" placeholder="Alamat server penghubung"></div>
 <div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada username</b><div class="muted">Masukkan username TikTok yang sedang LIVE.</div></div></div></div>
 <div class="bubble"><b>Komentar LIVE masuk</b><div id="liveComments" class="result muted">Belum ada komentar. Sambungkan ke server penghubung terlebih dahulu.</div></div>
@@ -52,7 +52,7 @@ const usernameInput=document.getElementById('tiktokUsername');
 const accountList=document.getElementById('accountList');
 function showTikTokUsername(){const saved=localStorage.getItem('unyil_tiktok_username')||'';if(saved){usernameInput.value=saved;accountList.innerHTML='<div class="status-row"><span class="dot red"></span><div><b>'+saved.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b><div class="muted">Username tersimpan di HP ini • belum terverifikasi</div></div></div>';document.getElementById('tiktokStatus').textContent='USERNAME TERCATAT • BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent='Nama akun tersimpan, tetapi akses TikTok belum diverifikasi.';}}
 document.getElementById('saveTikTokUsername').onclick=()=>{let name=usernameInput.value.trim().replace(/^@+/,'');if(!/^[A-Za-z0-9._]{2,24}$/.test(name)){alert('Masukkan username TikTok yang benar, contoh @unyilcell');return;}localStorage.setItem('unyil_tiktok_username','@'+name);showTikTokUsername();};
-document.getElementById('openTikTok').onclick=()=>window.open('https://www.tiktok.com/','_blank');
+
 let liveSocket=null;let lastAutoSpokenAt=0;
 function setLiveStatus(connected,message){document.getElementById('tiktokDot').className='dot '+(connected?'green':'red');document.getElementById('tiktokStatus').textContent=connected?'TERSAMBUNG KE LIVE':'BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent=message;}
 function loadSocketClient(){return new Promise((resolve,reject)=>{if(window.io)return resolve();const s=document.createElement('script');s.src='https://cdn.socket.io/4.8.1/socket.io.min.js';s.onload=()=>resolve();s.onerror=()=>reject(new Error('Tidak bisa memuat pustaka koneksi. Periksa internet.'));document.head.appendChild(s);});}
