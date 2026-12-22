@@ -170,7 +170,7 @@ class UnyilBubbleService : Service() {
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
             addJavascriptInterface(BubbleVoice(), "AndroidVoice")
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("file:///android_asset/index.html#bubble")
         }
         root.addView(web, LinearLayout.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT, 0, 1f
