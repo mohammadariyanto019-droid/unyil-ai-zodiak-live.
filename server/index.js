@@ -81,4 +81,5 @@ io.on('connection', (socket) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-server.listen(port, '0.0.0.0', () => console.log('UNYIL LIVE bridge listening on ' + port));
+const host = process.env.HOST || '0.0.0.0';
+server.listen(port, host, () => console.log('UNYIL LIVE bridge listening on ' + host + ':' + port));
