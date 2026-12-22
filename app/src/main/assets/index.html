@@ -34,10 +34,9 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 <h2>🎵 Akun TikTok • Banyak Pengguna</h2>
 <p class="muted">Setiap orang nantinya menautkan akun TikTok miliknya sendiri. Status akan hijau hanya setelah login resmi berhasil diverifikasi.</p>
 <div class="status-row"><span class="dot red" id="tiktokDot"></span><div><div class="status-label" id="tiktokStatus">BELUM TERSAMBUNG</div><div class="muted" id="tiktokDetail">Koneksi TikTok resmi belum disiapkan.</div></div></div>
-<div class="row"><input id="tiktokUsername" autocomplete="off" autocapitalize="none" placeholder="Username LIVE, contoh: @unyilcell"></div>
-<div class="row" style="margin-top:8px"><button class="primary" id="saveTikTokUsername">SIMPAN USERNAME</button><button class="secondary" id="connectTikTok">SAMBUNG KE LIVE</button></div>
-<div class="row" style="margin-top:8px"><input id="connectorUrl" autocomplete="url" value="http://127.0.0.1:3000" placeholder="Alamat server penghubung"></div>
-<div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada username</b><div class="muted">Masukkan username TikTok yang sedang LIVE.</div></div></div></div>
+<div class="row"><input id="tiktokUsername" autocomplete="off" autocapitalize="none" placeholder="Ketik username TikTok tanpa @"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="connectTikTok">SAMBUNGKAN SEKARANG</button></div>
+<div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada username</b><div class="muted">Tulis username TikTok tanpa tanda @, lalu tekan Sambungkan.</div></div></div></div>
 <div class="bubble"><b>Komentar LIVE masuk</b><div id="liveComments" class="result muted">Belum ada komentar. Sambungkan ke server penghubung terlebih dahulu.</div></div>
 <p class="account-note">Koneksi pembaca komentar memakai username LIVE melalui penghubung tidak resmi. Server harus aktif. Fitur ini membaca komentar publik dan membacakan jawaban melalui speaker; tidak mengirim balasan tertulis ke chat. Jangan masukkan password atau OTP TikTok.</p>
 </section>
@@ -50,14 +49,54 @@ if(location.hash==='#bubble'){const activation=document.getElementById('bubbleAc
 document.getElementById('activateBubble').onclick=()=>{if(window.AndroidBubble&&AndroidBubble.activate){AndroidBubble.activate();document.getElementById('bubbleStatus').textContent='Permintaan aktivasi dikirim. Izinkan akses tampilan di atas aplikasi lain jika diminta.';}else{document.getElementById('bubbleStatus').textContent='Fitur gelembung tersedia pada APK Android.';}};
 const usernameInput=document.getElementById('tiktokUsername');
 const accountList=document.getElementById('accountList');
-function showTikTokUsername(){const saved=localStorage.getItem('unyil_tiktok_username')||'';if(saved){usernameInput.value=saved;accountList.innerHTML='<div class="status-row"><span class="dot red"></span><div><b>'+saved.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b><div class="muted">Username tersimpan di HP ini • belum terverifikasi</div></div></div>';document.getElementById('tiktokStatus').textContent='USERNAME TERCATAT • BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent='Nama akun tersimpan, tetapi akses TikTok belum diverifikasi.';}}
-document.getElementById('saveTikTokUsername').onclick=()=>{let name=usernameInput.value.trim().replace(/^@+/,'');if(!/^[A-Za-z0-9._]{2,24}$/.test(name)){alert('Masukkan username TikTok yang benar, contoh @unyilcell');return;}localStorage.setItem('unyil_tiktok_username','@'+name);showTikTokUsername();};
-
+const CONNECTOR_URL='';
 let liveSocket=null;let lastAutoSpokenAt=0;
 function setLiveStatus(connected,message){document.getElementById('tiktokDot').className='dot '+(connected?'green':'red');document.getElementById('tiktokStatus').textContent=connected?'TERSAMBUNG KE LIVE':'BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent=message;}
 function loadSocketClient(){return new Promise((resolve,reject)=>{if(window.io)return resolve();const s=document.createElement('script');s.src='https://cdn.socket.io/4.8.1/socket.io.min.js';s.onload=()=>resolve();s.onerror=()=>reject(new Error('Tidak bisa memuat pustaka koneksi. Periksa internet.'));document.head.appendChild(s);});}
-document.getElementById('connectTikTok').onclick=async()=>{const username=(localStorage.getItem('unyil_tiktok_username')||'').replace(/^@/,'');const endpoint=document.getElementById('connectorUrl').value.trim().replace(/\/$/,'');if(!username){alert('Simpan username TikTok terlebih dahulu.');return}if(!endpoint){alert('Alamat server penghubung belum diisi. Server harus dipasang dan dijalankan terlebih dahulu.');return}try{setLiveStatus(false,'Menghubungkan ke server...');await loadSocketClient();if(liveSocket)liveSocket.disconnect();liveSocket=io(endpoint,{transports:['websocket','polling'],timeout:15000});liveSocket.on('connect',()=>liveSocket.emit('connect-live',{username}));liveSocket.on('live-status',data=>{setLiveStatus(!!data.connected,data.message||'');if(data.connected)document.getElementById('liveComments').textContent='Menunggu komentar penonton...';});liveSocket.on('live-comment',data=>{const box=document.getElementById('liveComments');const line='@'+(data.username||'penonton')+': '+(data.comment||'');box.textContent=(line+'\n'+box.textContent).slice(0,1800);requestAiReply(data.comment||'',response=>{lastAnswer=response;document.getElementById('answer').textContent=response;const now=Date.now();if(now-lastAutoSpokenAt>=6500){lastAutoSpokenAt=now;speak(response);}});});liveSocket.on('ai-reply',data=>finishAiRequest(data.requestId,data.answer));liveSocket.on('ai-error',data=>{const key=String(data.requestId||''),item=pendingAiRequests.get(key);if(item){clearTimeout(item.timeout);pendingAiRequests.delete(key);item.onReply(makeReply(item.text)+' (AI belum aktif: '+String(data.message||'periksa konfigurasi server')+')');}});liveSocket.on('connect_error',()=>setLiveStatus(false,'Gagal mencapai server penghubung. Periksa alamat server.'));liveSocket.on('disconnect',()=>setLiveStatus(false,'Koneksi terputus.'));liveSocket.on('live-error',data=>setLiveStatus(false,data.message||'Gagal tersambung ke LIVE.'));}catch(e){setLiveStatus(false,e.message||'Gagal memulai koneksi.');}};
-showTikTokUsername();
+document.getElementById('connectTikTok').onclick=async()=>{
+  const username=usernameInput.value.trim().replace(/^@+/,'');
+  if(!/^[A-Za-z0-9._]{2,24}$/.test(username)){
+    setLiveStatus(false,'Username tidak valid. Ketik nama akun tanpa @.');
+    alert('Ketik username TikTok tanpa @. Contoh: unyilcell');
+    return;
+  }
+  accountList.innerHTML='<div class="status-row"><span class="dot red"></span><div><b>'+username.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b><div class="muted">Mencoba menyambungkan ke LIVE...</div></div></div>';
+  if(!CONNECTOR_URL){
+    setLiveStatus(false,'Server penghubung UNYIL belum dipasang. Username sudah diterima, tetapi koneksi LIVE belum dapat dimulai.');
+    document.getElementById('liveComments').textContent='Server penghubung belum aktif. Belum ada komentar yang dapat dibaca.';
+    return;
+  }
+  try{
+    setLiveStatus(false,'Menghubungkan ke server...');
+    await loadSocketClient();
+    if(liveSocket)liveSocket.disconnect();
+    liveSocket=io(CONNECTOR_URL,{transports:['websocket','polling'],timeout:15000});
+    liveSocket.on('connect',()=>liveSocket.emit('connect-live',{username}));
+    liveSocket.on('live-status',data=>{
+      setLiveStatus(!!data.connected,data.message||'');
+      if(data.connected)document.getElementById('liveComments').textContent='Menunggu komentar penonton...';
+    });
+    liveSocket.on('live-comment',data=>{
+      const box=document.getElementById('liveComments');
+      const line='@'+(data.username||'penonton')+': '+(data.comment||'');
+      box.textContent=(line+'\\n'+box.textContent).slice(0,1800);
+      requestAiReply(data.comment||'',response=>{
+        lastAnswer=response;
+        document.getElementById('answer').textContent=response;
+        const now=Date.now();
+        if(now-lastAutoSpokenAt>=6500){lastAutoSpokenAt=now;speak(response);}
+      });
+    });
+    liveSocket.on('ai-reply',data=>finishAiRequest(data.requestId,data.answer));
+    liveSocket.on('ai-error',data=>{
+      const key=String(data.requestId||''),item=pendingAiRequests.get(key);
+      if(item){clearTimeout(item.timeout);pendingAiRequests.delete(key);item.onReply(makeReply(item.text)+' (AI belum aktif: '+String(data.message||'periksa konfigurasi server')+')');}
+    });
+    liveSocket.on('connect_error',()=>setLiveStatus(false,'Gagal mencapai server penghubung.'));
+    liveSocket.on('disconnect',()=>setLiveStatus(false,'Koneksi terputus.'));
+    liveSocket.on('live-error',data=>setLiveStatus(false,data.message||'Gagal tersambung ke LIVE.'));
+  }catch(e){setLiveStatus(false,e.message||'Gagal memulai koneksi.');}
+};
 const signs=[['Aries','♈'],['Taurus','♉'],['Gemini','♊'],['Cancer','♋'],['Leo','♌'],['Virgo','♍'],['Libra','♎'],['Scorpio','♏'],['Sagittarius','♐'],['Capricorn','♑'],['Aquarius','♒'],['Pisces','♓']];
 const samples={
 umum:['Hari ini cocok untuk menata prioritas. Jangan terburu-buru mengambil keputusan; dengarkan masukan orang terpercaya.','Ada peluang kecil yang bisa berkembang jika kamu konsisten. Tetap tenang dan jaga komunikasi.','Energi hari ini mengajakmu menyelesaikan hal yang tertunda. Ambil satu langkah nyata terlebih dahulu.'],
