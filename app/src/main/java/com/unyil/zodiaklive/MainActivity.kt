@@ -169,6 +169,7 @@ class UnyilBubbleService : Service() {
             settings.domStorageEnabled = true
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
+            addJavascriptInterface(BubbleVoice(), "AndroidVoice")
             loadUrl("file:///android_asset/index.html")
         }
         root.addView(web, LinearLayout.LayoutParams(
@@ -185,6 +186,17 @@ class UnyilBubbleService : Service() {
         wm.addView(root, panelParams)
     }
 
+    private val bubbleTts: TextToSpeech by lazy { TextToSpeech(this) { status -> if (status == TextToSpeech.SUCCESS) bubbleTts.language = Locale("id", "ID") } }
+
+    inner class BubbleVoice {
+        @JavascriptInterface fun speak(message: String) {
+            try { bubbleTts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "unyil-bubble-speech") } catch (_: Exception) { }
+        }
+        @JavascriptInterface fun stop() {
+            try { bubbleTts.stop() } catch (_: Exception) { }
+        }
+    }
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun hidePanel() {
@@ -194,6 +206,7 @@ class UnyilBubbleService : Service() {
     }
 
     override fun onDestroy() {
+        try { bubbleTts.stop(); bubbleTts.shutdown() } catch (_: Exception) { }
         hidePanel()
         bubble?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         bubble = null
