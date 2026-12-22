@@ -34,9 +34,10 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 <h2>🎵 Akun TikTok • Banyak Pengguna</h2>
 <p class="muted">Setiap orang nantinya menautkan akun TikTok miliknya sendiri. Status akan hijau hanya setelah login resmi berhasil diverifikasi.</p>
 <div class="status-row"><span class="dot red" id="tiktokDot"></span><div><div class="status-label" id="tiktokStatus">BELUM TERSAMBUNG</div><div class="muted" id="tiktokDetail">Koneksi TikTok resmi belum disiapkan.</div></div></div>
-<div class="row"><button class="primary" id="connectTikTok">SIAPKAN KONEKSI TIKTOK</button></div>
-<div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada akun tertaut</b><div class="muted">Akun masing-masing pengguna akan tampil di sini setelah login resmi tersedia.</div></div></div></div>
-<p class="account-note">Penting: tombol ini belum menghubungkan akun secara langsung. Login banyak akun memerlukan aplikasi TikTok Developer, persetujuan izin, dan server OAuth yang aman. Jangan masukkan password TikTok di halaman ini.</p>
+<div class="row"><input id="tiktokUsername" autocomplete="off" autocapitalize="none" placeholder="Masukkan username, contoh: @unyilcell"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="saveTikTokUsername">SIMPAN USERNAME</button><button class="secondary" id="connectTikTok">BUKA TIKTOK</button></div>
+<div class="account-list" id="accountList"><div class="status-row"><span class="dot red"></span><div><b>Belum ada username</b><div class="muted">Masukkan username TikTok untuk menyimpan profil pada HP ini.</div></div></div></div>
+<p class="account-note">Username hanya mencatat nama akun dan tidak memberi akses ke akun atau komentar LIVE. Status tetap merah sampai ada verifikasi koneksi resmi. Jangan masukkan password atau kode OTP di sini.</p>
 </section>
 
 <section class="section panel"><h2>🎙️ Panduan TikTok LIVE</h2><div class="muted">1. Sampaikan kepada penonton: “Tulis tanggal lahir lengkap TANGGAL-BULAN-TAHUN, contoh 12-05-1998.”<br>2. Masukkan tanggal lahir penonton di kolom ramalan.<br>3. Salin komentar penonton ke kolom ngobrol untuk dibuatkan balasan.<br>4. Gunakan tombol suara untuk membacakan hasil.</div><p class="notice">Catatan: website ini belum membaca atau membalas komentar TikTok secara otomatis. Integrasi LIVE memerlukan koneksi/API tambahan. Ramalan untuk hiburan, bukan kepastian masa depan.</p></section>
@@ -44,7 +45,12 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 </main>
 <script>
 document.getElementById('activateBubble').onclick=()=>{if(window.AndroidBubble&&AndroidBubble.activate){AndroidBubble.activate();document.getElementById('bubbleStatus').textContent='Permintaan aktivasi dikirim. Izinkan akses tampilan di atas aplikasi lain jika diminta.';}else{document.getElementById('bubbleStatus').textContent='Fitur gelembung tersedia pada APK Android.';}};
-document.getElementById('connectTikTok').onclick=()=>{document.getElementById('tiktokStatus').textContent='MENUNGGU SETUP RESMI';document.getElementById('tiktokDetail').textContent='Daftarkan aplikasi UNYIL di TikTok for Developers dan siapkan OAuth di server. Status tetap merah sampai koneksi benar-benar terverifikasi.';window.open('https://developers.tiktok.com/','_blank');};
+const usernameInput=document.getElementById('tiktokUsername');
+const accountList=document.getElementById('accountList');
+function showTikTokUsername(){const saved=localStorage.getItem('unyil_tiktok_username')||'';if(saved){usernameInput.value=saved;accountList.innerHTML='<div class="status-row"><span class="dot red"></span><div><b>'+saved.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b><div class="muted">Username tersimpan di HP ini • belum terverifikasi</div></div></div>';document.getElementById('tiktokStatus').textContent='USERNAME TERCATAT • BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent='Nama akun tersimpan, tetapi akses TikTok belum diverifikasi.';}}
+document.getElementById('saveTikTokUsername').onclick=()=>{let name=usernameInput.value.trim().replace(/^@+/,'');if(!/^[A-Za-z0-9._]{2,24}$/.test(name)){alert('Masukkan username TikTok yang benar, contoh @unyilcell');return;}localStorage.setItem('unyil_tiktok_username','@'+name);showTikTokUsername();};
+document.getElementById('connectTikTok').onclick=()=>{window.open('https://www.tiktok.com/','_blank');document.getElementById('tiktokStatus').textContent=localStorage.getItem('unyil_tiktok_username')?'USERNAME TERCATAT • BELUM TERSAMBUNG':'BELUM TERSAMBUNG';document.getElementById('tiktokDetail').textContent='Membuka TikTok. Membuka profil tidak sama dengan memberi izin akses akun atau LIVE.';};
+showTikTokUsername();
 const signs=[['Aries','♈'],['Taurus','♉'],['Gemini','♊'],['Cancer','♋'],['Leo','♌'],['Virgo','♍'],['Libra','♎'],['Scorpio','♏'],['Sagittarius','♐'],['Capricorn','♑'],['Aquarius','♒'],['Pisces','♓']];
 const samples={
 umum:['Hari ini cocok untuk menata prioritas. Jangan terburu-buru mengambil keputusan; dengarkan masukan orang terpercaya.','Ada peluang kecil yang bisa berkembang jika kamu konsisten. Tetap tenang dan jaga komunikasi.','Energi hari ini mengajakmu menyelesaikan hal yang tertunda. Ambil satu langkah nyata terlebih dahulu.'],
