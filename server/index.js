@@ -14,6 +14,38 @@ const io = new Server(server, {
 const liveConnections = new Map();
 
 io.on('connection', (socket) => {
+  socket.on('ask-ai', async (payload = {}) => {
+    const requestId = String(payload.requestId || '').slice(0, 80);
+    const message = String(payload.message || '').trim().slice(0, 1200);
+    if (!message) return;
+    if (!process.env.OPENAI_API_KEY) {
+      socket.emit('ai-error', { requestId, message: 'AI belum diaktifkan. Admin server perlu memasang OPENAI_API_KEY.' });
+      return;
+    }
+    try {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: 'Kamu adalah UNYIL ASISTEN, teman ngobrol LIVE berbahasa Indonesia. Jawab semua jenis komentar dengan ramah, alami, singkat untuk dibacakan lewat speaker (maksimal sekitar 65 kata). Jangan mengaku sebagai manusia. Untuk tanggal lahir, hitung zodiak hanya jika tanggal valid dan sebut ramalan sebagai hiburan, bukan kepastian. Jangan memberi instruksi berbahaya. Jika komentar tidak jelas, tanyakan dengan sopan.' },
+            { role: 'user', content: message }
+          ],
+          temperature: 0.7,
+          max_tokens: 180
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error?.message || 'Layanan AI gagal merespons.');
+      const answer = String(data?.choices?.[0]?.message?.content || '').trim();
+      if (!answer) throw new Error('AI tidak mengirim jawaban.');
+      socket.emit('ai-reply', { requestId, answer });
+    } catch (error) {
+      socket.emit('ai-error', { requestId, message: String(error?.message || 'AI sedang tidak tersedia.').slice(0, 220) });
+    }
+  });
+
   socket.emit('live-status', { connected: false, message: 'Masukkan username LIVE lalu sambungkan.' });
 
   socket.on('connect-live', async (payload = {}) => {
