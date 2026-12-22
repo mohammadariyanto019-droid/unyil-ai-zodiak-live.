@@ -12,6 +12,8 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 <body><main>
 <header class="hero"><div class="logo">UNYIL DIGITAL • LIVE COMPANION</div><h1>✨ UNYIL AI ZODIAK LIVE ✨</h1><div class="sub">Teman ramalan zodiak dan ngobrol bersama penonton LIVE</div></header>
 
+<section class="section panel"><h2>🟣 Gelembung UNYIL</h2><p class="muted">Aktifkan gelembung agar semua menu ramalan, ngobrol, suara, dan panduan LIVE bisa dibuka dari gelembung yang mengambang.</p><button class="primary" id="activateBubble">AKTIFKAN GELEMBUNG UNYIL</button><p class="muted" id="bubbleStatus">Tekan tombol untuk mengaktifkan. Izinkan "Tampil di atas aplikasi lain" jika diminta.</p></section>
+
 <section class="section panel"><h2>🎂 Ramalan berdasarkan tanggal lahir</h2>
 <p class="muted">Tulis tanggal lahir lengkap dengan format tanggal-bulan-tahun.</p>
 <input id="birth" inputmode="numeric" placeholder="Contoh: 12-05-1998" maxlength="10">
@@ -28,6 +30,7 @@ main{max-width:980px;margin:auto;padding:18px}.hero{text-align:center;padding:25
 <div class="footer">UNYIL AI ZODIAK LIVE • Semoga LIVE ramai dan berkah ✨</div>
 </main>
 <script>
+document.getElementById('activateBubble').onclick=()=>{if(window.AndroidBubble&&AndroidBubble.activate){AndroidBubble.activate();document.getElementById('bubbleStatus').textContent='Permintaan aktivasi dikirim. Izinkan akses tampilan di atas aplikasi lain jika diminta.';}else{document.getElementById('bubbleStatus').textContent='Fitur gelembung tersedia pada APK Android.';}};
 const signs=[['Aries','♈'],['Taurus','♉'],['Gemini','♊'],['Cancer','♋'],['Leo','♌'],['Virgo','♍'],['Libra','♎'],['Scorpio','♏'],['Sagittarius','♐'],['Capricorn','♑'],['Aquarius','♒'],['Pisces','♓']];
 const samples={
 umum:['Hari ini cocok untuk menata prioritas. Jangan terburu-buru mengambil keputusan; dengarkan masukan orang terpercaya.','Ada peluang kecil yang bisa berkembang jika kamu konsisten. Tetap tenang dan jaga komunikasi.','Energi hari ini mengajakmu menyelesaikan hal yang tertunda. Ambil satu langkah nyata terlebih dahulu.'],
