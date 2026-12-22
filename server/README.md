@@ -1,28 +1,40 @@
 # UNYIL TikTok LIVE Bridge
 
-This small Node.js service reads public TikTok LIVE comments by creator username and forwards them to the UNYIL app over Socket.IO. It does **not** ask for TikTok passwords, OTPs, or session cookies. The Android app speaks its locally generated response through the phone speaker.
+Layanan Node.js ini membaca komentar LIVE publik berdasarkan username TikTok dan meneruskannya ke APK UNYIL melalui Socket.IO. Tidak meminta password, OTP, atau cookie akun.
 
-## Requirements
-- Node.js 20+
-- A continuously running Node.js host with WebSocket support
-- A public TikTok account that is currently LIVE
+## Cara gratis di HP Android (Termux)
+Gunakan HP kedua yang juga memasang APK UNYIL. TikTok LIVE tetap berjalan di HP pertama.
 
-## Run locally
+1. Pasang **Termux dari F-Droid** (bukan versi Play Store yang lama).
+2. Buka Termux, jalankan satu per satu:
 ```sh
-cd server
+pkg update -y
+pkg install nodejs-lts curl -y
+mkdir -p ~/unyil-bridge
+cd ~/unyil-bridge
+curl -L "https://raw.githubusercontent.com/mohammadariyanto019-droid/unyil-ai-zodiak-live./main/server/package.json" -o package.json
+curl -L "https://raw.githubusercontent.com/mohammadariyanto019-droid/unyil-ai-zodiak-live./main/server/index.js" -o index.js
 npm install
-npm start
-``
-The service listens on port 3000 by default. Open `http://localhost:3000/health` to check it.
+```
+3. Jalankan layanan:
+```sh
+termux-wake-lock
+HOST=127.0.0.1 PORT=3000 npm start
+```
+Biarkan Termux berjalan. Jangan tutup paksa. Matikan optimasi baterai untuk Termux agar Android tidak menghentikannya.
+4. Buka APK UNYIL di HP yang sama. Kolom alamat server sudah diisi `http://127.0.0.1:3000`.
+5. Masukkan username akun TikTok yang sedang LIVE di HP pertama, tekan **SIMPAN USERNAME**, lalu **SAMBUNG KE LIVE**.
+6. Saat status berubah hijau, komentar LIVE akan masuk dan UNYIL membacakan balasan lewat speaker HP kedua. Arahkan speaker HP kedua dekat mikrofon HP pertama dengan volume secukupnya.
 
-## Deploy
-Deploy this `server` directory as a persistent Node.js web service. Set the start command to `npm start`, Node version to 20 or newer, and use the host-provided `PORT`. The host must support long-lived WebSocket connections; static hosting and ordinary Vercel serverless functions are not suitable for this process.
+## Cek layanan
+Buka browser HP kedua ke `http://127.0.0.1:3000/health`. Hasil yang benar adalah JSON dengan `ok: true`.
 
-After deployment, copy the service's HTTPS URL into the app's **Alamat server penghubung** field (use `https://...`, not a page URL). The app will connect over Socket.IO.
+## Hosting server eksternal
+Bisa juga dipasang sebagai layanan Node.js yang selalu aktif dan mendukung WebSocket. Untuk hosting eksternal, masukkan URL HTTPS server ke kolom alamat di APK.
 
-## Important limitations
-- This is an unofficial reverse-engineered reader, not a TikTok-approved API. TikTok can change its protocol or block access at any time.
-- It reads public LIVE comments only. It does not post replies into TikTok chat.
-- The app reads generated replies aloud on the Android phone. TikTok viewers will hear the speaker only if the LIVE phone's microphone picks up that sound.
-- Keep the bridge host private to your use where possible. Do not add TikTok passwords, OTPs, or session cookies.
-- Do not use this for spam; keep spoken replies respectful and moderate the live chat.
+## Batasan penting
+- Ini pembaca LIVE tidak resmi berbasis reverse engineering; TikTok bisa mengubah sistemnya sehingga koneksi sewaktu-waktu gagal.
+- Hanya membaca komentar LIVE publik. Tidak mengirim balasan tertulis ke chat TikTok.
+- Jawaban suara dibuat dengan pola percakapan sederhana, bukan model ChatGPT penuh.
+- Penonton hanya mendengar suara UNYIL jika mikrofon HP yang menjalankan LIVE menangkap suara dari speaker HP kedua.
+- Jangan pernah masukkan password, OTP, atau cookie TikTok.
